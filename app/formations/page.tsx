@@ -1,0 +1,14 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+
+export const metadata: Metadata = { title: 'Formations' }
+const domains = [
+  { slug: 'management', name: 'Management', label: 'Gestion & organisation', description: 'Comptabilité, gestion des ressources humaines et marketing : développez les compétences qui font avancer les organisations.', tracks: ['Comptabilité', 'Gestion des ressources humaines', 'Marketing'] },
+  { slug: 'droit', name: 'Droit', label: 'Droit & institutions', description: 'Explorez les fondamentaux juridiques et préparez-vous aux enjeux du droit et des affaires.', tracks: ['Droit des affaires'] },
+  { slug: 'technologie', name: 'Technologie', label: 'Informatique & réseaux', description: 'Construisez des compétences techniques dans les domaines du numérique, des systèmes et des télécommunications.', tracks: ['Informatique de gestion', 'Réseaux et télécommunications'] },
+  { slug: 'communication', name: 'Communication', label: 'Médias & communication', description: 'Formez-vous aux métiers de l’information, des médias et de la communication.', tracks: ['Journalisme', 'Communication'] },
+]
+export default function FormationsPage() {
+  return <main id="contenu"><section className="page-hero"><div className="page-hero-content"><div className="breadcrumb"><Link href="/">Accueil</Link> / Formations</div><span className="eyebrow">Des savoirs pour l’action</span><h1>Choisissez votre<br />prochaine voie.</h1><p>Des domaines de formation au croisement de vos ambitions et des besoins du monde professionnel.</p></div></section><section className="page-content"><div className="content-wrap"><div className="section-heading"><div><span className="eyebrow">L’offre de formation</span><h2>Quatre domaines,<br />de multiples possibles.</h2></div><p>Les parcours détaillés, les niveaux et les diplômes délivrés sont à confirmer auprès de l’administration de l’université.</p></div><div className="route-card-grid">{domains.map((item, index) => <article className="route-card" key={item.slug}><span className="eyebrow">0{index + 1} · {item.label}</span><h3>{item.name}</h3><p>{item.description}</p><p><strong>Parcours mentionnés :</strong> {item.tracks.join(' · ')}</p><Link href={`/formations/${item.slug}`}>Explorer le domaine <ArrowUpRight size={13} /></Link></article>)}</div><div className="note-box" style={{ marginTop: 32 }}><strong>Informations à confirmer</strong><p>La liste ci-dessus reprend les filières mentionnées dans les informations publiques de UP KLEV. Les intitulés officiels, niveaux (DUT, Licence, Master), conditions et ouvertures de chaque parcours sont à confirmer directement auprès de l’université.</p><Link className="button-dark" href="/contact">Poser une question <ArrowRight size={15} /></Link></div></div></section></main>
+}
