@@ -331,3 +331,17 @@ button, input, select, textarea { font: inherit; }
   .motion-ready .route-card,
   .motion-ready .contact-method { opacity: 1; transform: none; }
 }
+
+
+/* Admissions form and accessible navigation refinements. */
+.consent-field { display: flex; align-items: flex-start; gap: 11px; color: var(--muted); font-size: 11px; line-height: 1.65; font-weight: 400; }
+.consent-field input { width: 17px; height: 17px; flex: 0 0 17px; margin: 1px 0 0; accent-color: var(--forest); }
+.form-footnote { display: flex; align-items: flex-start; gap: 8px; }
+.form-footnote svg { flex: 0 0 auto; color: var(--forest); }
+.desktop-nav a[aria-current="page"] { color: var(--forest); }
+.site-header.menu-open { color: var(--forest); }
+@media (max-width: 760px) {
+  .site-header.menu-open { background: var(--paper); }
+  .mobile-nav > a[aria-current="page"] { color: var(--forest); background: rgba(23,60,44,.045); }
+  .mobile-nav > a[aria-current="page"] span { color: var(--forest); }
+}
