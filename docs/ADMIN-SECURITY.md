@@ -17,7 +17,7 @@ The current implementation provides a **single bootstrap administrator** configu
 1. Generate a password hash locally. Do not paste the real password into source control or a ticket:
 
    ```bash
-   printf '%s' 'A-long-unique-password-of-14-chars-or-more' | pnpm admin:hash
+   read -s -p 'New admin password: ' ADMIN_PASSWORD; printf '\\n'; printf '%s' "$ADMIN_PASSWORD" | pnpm admin:hash; unset ADMIN_PASSWORD
    ```
 
 2. Add these values to the hosting provider's encrypted environment variables (and to a local `.env.local` for development):
