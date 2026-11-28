@@ -1,14 +1,59 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
+import { academicPrograms } from '@/lib/academic-programs'
 
-export const metadata: Metadata = { title: 'Formations' }
-const domains = [
-  { slug: 'management', name: 'Management', label: 'Gestion & organisation', description: 'Comptabilité, gestion des ressources humaines et marketing : développez les compétences qui font avancer les organisations.', tracks: ['Comptabilité', 'Gestion des ressources humaines', 'Marketing'] },
-  { slug: 'droit', name: 'Droit', label: 'Droit & institutions', description: 'Explorez les fondamentaux juridiques et préparez-vous aux enjeux du droit et des affaires.', tracks: ['Droit des affaires'] },
-  { slug: 'technologie', name: 'Technologie', label: 'Informatique & réseaux', description: 'Construisez des compétences techniques dans les domaines du numérique, des systèmes et des télécommunications.', tracks: ['Informatique de gestion', 'Réseaux et télécommunications'] },
-  { slug: 'communication', name: 'Communication', label: 'Médias & communication', description: 'Formez-vous aux métiers de l’information, des médias et de la communication.', tracks: ['Journalisme', 'Communication'] },
-]
+export const metadata: Metadata = {
+  title: 'Formations',
+  description: 'Explorez les domaines et parcours mentionnés par l’Université Privée Klevire à Bamako.',
+}
+
 export default function FormationsPage() {
-  return <main id="contenu"><section className="page-hero"><div className="page-hero-content"><div className="breadcrumb"><Link href="/">Accueil</Link> / Formations</div><span className="eyebrow">Des savoirs pour l’action</span><h1>Choisissez votre<br />prochaine voie.</h1><p>Des domaines de formation au croisement de vos ambitions et des besoins du monde professionnel.</p></div></section><section className="page-content"><div className="content-wrap"><div className="section-heading"><div><span className="eyebrow">L’offre de formation</span><h2>Quatre domaines,<br />de multiples possibles.</h2></div><p>Les parcours détaillés, les niveaux et les diplômes délivrés sont à confirmer auprès de l’administration de l’université.</p></div><div className="route-card-grid">{domains.map((item, index) => <article className="route-card" key={item.slug}><span className="eyebrow">0{index + 1} · {item.label}</span><h3>{item.name}</h3><p>{item.description}</p><p><strong>Parcours mentionnés :</strong> {item.tracks.join(' · ')}</p><Link href={`/formations/${item.slug}`}>Explorer le domaine <ArrowUpRight size={13} /></Link></article>)}</div><div className="note-box" style={{ marginTop: 32 }}><strong>Informations à confirmer</strong><p>La liste ci-dessus reprend les filières mentionnées dans les informations publiques de UP KLEV. Les intitulés officiels, niveaux (DUT, Licence, Master), conditions et ouvertures de chaque parcours sont à confirmer directement auprès de l’université.</p><Link className="button-dark" href="/contact">Poser une question <ArrowRight size={15} /></Link></div></div></section></main>
+  const programs = Object.values(academicPrograms)
+
+  return (
+    <main id="contenu">
+      <section className="page-hero">
+        <div className="page-hero-content">
+          <div className="breadcrumb"><Link href="/">Accueil</Link> / Formations</div>
+          <span className="eyebrow">Des savoirs pour l’action</span>
+          <h1>Choisissez votre<br />prochaine voie.</h1>
+          <p>Explorez les domaines mentionnés par l’Université Privée Klevire et échangez avec l’administration pour construire votre projet d’études.</p>
+          <div className="program-hero-meta"><span><BookOpen size={15} /> 4 domaines</span><span>Management · Droit · Technologie · Communication</span></div>
+        </div>
+      </section>
+
+      <section className="page-content academic-content">
+        <div className="content-wrap">
+          <div className="academic-intro">
+            <div><span className="eyebrow">L’offre de formation</span><h2>Quatre domaines.<br />De multiples possibles.</h2></div>
+            <p>Chaque domaine rassemble des parcours mentionnés dans les informations publiques de l’université. Les niveaux, diplômes, conditions d’accès et ouvertures doivent être confirmés auprès de l’administration.</p>
+          </div>
+
+          <div className="academic-domain-grid">
+            {programs.map((program, index) => (
+              <Link href={`/formations/${program.slug}`} className="academic-domain-card" key={program.slug}>
+                <span className="academic-domain-number">0{index + 1}</span>
+                <span className="academic-domain-label">{program.label}</span>
+                <h3>{program.title}</h3>
+                <p>{program.description}</p>
+                <span className="academic-domain-count">{program.tracks.length} parcours mentionné{program.tracks.length > 1 ? 's' : ''}</span>
+                <span className="academic-domain-link">Explorer le domaine <ArrowUpRight size={15} /></span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="academic-disclaimer">
+            <div className="academic-disclaimer-icon"><BookOpen size={19} /></div>
+            <div><strong>Choisir avec des informations vérifiées</strong><p>Cette présentation est un guide d’orientation. Elle ne remplace pas les documents pédagogiques officiels. Contactez UP KLEV pour connaître les parcours effectivement ouverts, les diplômes délivrés, les durées, les frais et les conditions d’admission.</p></div>
+          </div>
+
+          <section className="academic-cta">
+            <div><span className="eyebrow">Besoin d’être accompagné ?</span><h2>Parlons de votre projet.</h2><p>L’équipe de l’université pourra vous aider à vérifier les informations correspondant à votre situation.</p></div>
+            <Link className="button-primary" href="/contact">Contacter UP KLEV <ArrowRight size={15} /></Link>
+          </section>
+        </div>
+      </section>
+    </main>
+  )
 }
