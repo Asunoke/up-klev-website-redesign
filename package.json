@@ -8,6 +8,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "admin:hash": "node scripts/hash-admin-password.mjs",
+    "admin:seed": "node scripts/seed-admin.mjs",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate:deploy": "prisma migrate deploy"
