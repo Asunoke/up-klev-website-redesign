@@ -345,3 +345,73 @@ button, input, select, textarea { font: inherit; }
   .mobile-nav > a[aria-current="page"] { color: var(--forest); background: rgba(23,60,44,.045); }
   .mobile-nav > a[aria-current="page"] span { color: var(--forest); }
 }
+/* Academic catalogue and program detail experience. */
+.program-hero-meta { display: flex; flex-wrap: wrap; gap: 12px 25px; margin-top: 28px; color: rgba(255,255,255,.76); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+.program-hero-meta span { display: inline-flex; align-items: center; gap: 9px; }
+.program-hero-meta svg { color: var(--gold-light); }
+.academic-content { padding-top: 88px; }
+.academic-intro { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 50px; margin-bottom: 48px; }
+.academic-intro h2, .academic-faq-heading h2, .academic-cta h2 { margin: 17px 0 0; font-family: var(--font-editorial); font-size: clamp(38px, 5vw, 62px); font-weight: 400; letter-spacing: -.055em; line-height: 1.04; }
+.academic-intro > p { max-width: 470px; margin: 0 0 5px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.academic-domain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.academic-domain-card { min-height: 300px; padding: 30px; display: flex; flex-direction: column; background: var(--paper); transition: background .25s, color .25s; }
+.academic-domain-card:hover { background: var(--forest); color: white; }
+.academic-domain-number { color: var(--gold); font-size: 11px; letter-spacing: .12em; }
+.academic-domain-label { margin-top: 26px; color: var(--moss); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.academic-domain-card:hover .academic-domain-label { color: var(--gold-light); }
+.academic-domain-card h3 { margin: 9px 0 12px; font-family: var(--font-editorial); font-size: 34px; font-weight: 400; }
+.academic-domain-card p { max-width: 420px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.academic-domain-card:hover p { color: rgba(255,255,255,.72); }
+.academic-domain-count { margin-top: 19px; color: var(--moss); font-size: 10px; letter-spacing: .06em; }
+.academic-domain-card:hover .academic-domain-count { color: rgba(255,255,255,.65); }
+.academic-domain-link { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 25px; color: var(--forest); font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.academic-domain-card:hover .academic-domain-link { color: var(--gold-light); }
+.academic-disclaimer { display: flex; gap: 17px; margin-top: 35px; padding: 23px 25px; border: 1px solid var(--line); background: var(--paper-2); }
+.academic-disclaimer-icon { display: flex; flex: 0 0 38px; width: 38px; height: 38px; align-items: center; justify-content: center; background: var(--forest); color: var(--gold-light); }
+.academic-disclaimer strong { color: var(--forest); font-size: 12px; }
+.academic-disclaimer p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.academic-track-list { border-top: 1px solid var(--line); }
+.academic-track { display: grid; grid-template-columns: 54px minmax(0, 1fr) 210px; gap: 25px; padding: 34px 0; border-bottom: 1px solid var(--line); }
+.academic-track-number { color: var(--gold); font-family: var(--font-editorial); font-size: 27px; }
+.academic-track-kicker { color: var(--moss); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.academic-track-main h3 { margin: 8px 0 11px; font-family: var(--font-editorial); font-size: 31px; font-weight: 400; }
+.academic-track-main > p { max-width: 680px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.85; }
+.academic-themes { display: flex; flex-wrap: wrap; gap: 9px 17px; margin-top: 19px; }
+.academic-themes span { display: inline-flex; align-items: center; gap: 7px; color: var(--moss); font-size: 10px; }
+.academic-themes svg { color: var(--gold); }
+.academic-track-action { display: flex; align-items: center; justify-content: flex-end; }
+.academic-track-action a { display: inline-flex; align-items: center; gap: 8px; color: var(--forest); font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.academic-track-action a:hover { color: var(--gold); }
+.academic-faq { display: grid; grid-template-columns: .8fr 1.2fr; gap: 65px; margin-top: 100px; }
+.academic-faq-list { border-top: 1px solid var(--line); }
+.academic-faq-item { border-bottom: 1px solid var(--line); }
+.academic-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; color: var(--ink); cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; }
+.academic-faq-item summary::-webkit-details-marker { display: none; }
+.academic-faq-item summary span { color: var(--gold); font-size: 22px; font-weight: 400; transition: transform .2s; }
+.academic-faq-item[open] summary span { transform: rotate(45deg); }
+.academic-faq-item > p { max-width: 650px; margin: 0; padding: 0 30px 20px 0; color: var(--muted); font-size: 12px; line-height: 1.85; }
+.academic-cta { display: flex; align-items: center; justify-content: space-between; gap: 35px; margin-top: 90px; padding: 42px; background: var(--forest); color: white; }
+.academic-cta h2 { margin-top: 13px; font-size: clamp(30px, 4vw, 46px); }
+.academic-cta p { max-width: 520px; margin: 12px 0 0; color: rgba(255,255,255,.7); font-size: 12px; line-height: 1.8; }
+.academic-cta .eyebrow { color: var(--gold-light); }
+.academic-cta .button-primary { flex: 0 0 auto; }
+.academic-back-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 30px; color: var(--moss); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.academic-back-link:hover { color: var(--gold); }
+@media (max-width: 760px) {
+  .academic-content { padding-top: 60px; }
+  .academic-intro { grid-template-columns: 1fr; gap: 15px; margin-bottom: 30px; }
+  .academic-intro h2, .academic-faq-heading h2 { font-size: 42px; }
+  .academic-domain-grid { grid-template-columns: 1fr; }
+  .academic-domain-card { min-height: 265px; padding: 25px; }
+  .academic-track { grid-template-columns: 34px minmax(0, 1fr); gap: 13px; padding: 27px 0; }
+  .academic-track-action { grid-column: 2; justify-content: flex-start; }
+  .academic-track-main h3 { font-size: 27px; }
+  .academic-themes { gap: 9px 12px; }
+  .academic-disclaimer { padding: 18px; }
+  .academic-faq { grid-template-columns: 1fr; gap: 25px; margin-top: 65px; }
+  .academic-cta { align-items: flex-start; flex-direction: column; margin-top: 65px; padding: 27px; }
+  .program-hero-meta { gap: 11px 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .academic-domain-card, .academic-faq-item summary span { transition: none; }
+}
