@@ -118,11 +118,13 @@ export async function POST(request: NextRequest) {
       role: admin.role,
     }
 
-    await prisma.adminUser.update({
-      where: { id: admin.id },
-      data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: now },
-    })
-    await createAdminSession(identity, request)
+    const sessionCreated = await createAdminSession(identity, admin.passwordHash, request)
+    if (!sessionCreated) {
+      return NextResponse.json(
+        { error: "Adresse e-mail ou mot de passe incorrect." },
+        { status: 401 },
+      )
+    }
 
     return NextResponse.json({ ok: true, redirectTo: "/admin" })
   } catch {
