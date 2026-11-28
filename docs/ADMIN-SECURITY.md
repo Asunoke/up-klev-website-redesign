@@ -30,6 +30,10 @@ The current implementation provides a **single bootstrap administrator** configu
 
 Do not commit real credentials. Rotate the password hash and `AUTH_SECRET` after suspected compromise. Rotating `AUTH_SECRET` invalidates all existing sessions.
 
+## Planned database-backed identity lifecycle
+
+The follow-up schema migration introduces one-time invitation records, revocable session digests, one-time password-reset digests, failed-login counters, temporary lock timestamps and MFA activation metadata. These are persistence primitives only: the current bootstrap login does not yet consume them. Database-backed sign-in, invitation delivery, reset flows, MFA and lockout enforcement must be implemented and tested before these controls can be considered active.
+
 ## Production limitations before launch
 
 This bootstrap mode intentionally supports one shared administrator identity only. Before institutional production use, complete all of the following:

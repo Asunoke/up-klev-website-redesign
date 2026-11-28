@@ -15,7 +15,7 @@ This repository is being extended from a public information website into a unive
 
 | Area | Models | Purpose |
 | --- | --- | --- |
-| Staff access | `AdminUser` | Administrative identities and roles |
+| Staff access | `AdminUser`, `AdminInvitation`, `AdminSession`, `AdminPasswordReset` | Individual identities, invitation lifecycle, revocable sessions and one-time password-reset tokens |
 | Academic catalogue | `AcademicProgram` | Programs editable without code changes |
 | Admissions | `AdmissionCycle`, `Application` | Intake periods and candidate dossiers |
 | Private files | `ApplicationDocument` | Private object keys and scan state; file bytes remain outside PostgreSQL |
@@ -85,7 +85,7 @@ All permissions must be enforced in server-side actions/route handlers, not only
 ## Delivery sequence
 
 1. **Data foundation (this phase):** schema, indexes, role vocabulary, audit and status history.
-2. **Identity and access:** secure admin authentication, invitation/bootstrap flow, role checks, session hardening.
+2. **Identity and access:** database-backed admin identities, one-time invitations, revocable sessions, password reset, MFA, lockout controls and server-side role checks.
 3. **Admissions:** validated application submission, reference generation, applicant confirmation, private document upload and review.
 4. **Administration:** searchable application queue, status workflow, document review, audit trail and exports.
 5. **CMS:** CRUD for programs, admission cycles, news and events; public pages read published records only.
@@ -94,3 +94,16 @@ All permissions must be enforced in server-side actions/route handlers, not only
 ## Current limitation
 
 No credentials, storage bucket, admin identity, or database instance are committed to this repository. This phase intentionally does not pretend those services are provisioned. Real submission and document handling must remain disabled until the next phases are implemented and configured.
+
+
+## Admin identity lifecycle schema (next migration)
+
+The follow-up migration adds the persistence primitives required to move beyond the single environment-based bootstrap account:
+
+- `AdminSession` stores only a SHA-256 token digest, expiry and revocation timestamps. Raw session tokens must never be stored.
+- `AdminInvitation` stores a digest of a single-use invitation token, intended email/role and expiry. The raw token is shown only once to the delivery layer.
+- `AdminPasswordReset` stores a digest of a short-lived, single-use reset token.
+- `AdminUser` gains failed-login counters, a temporary lock timestamp, password-change timestamp and MFA activation timestamp.
+- Audit actions now cover invitation, role change, password change, lock/unlock, MFA changes and session revocation.
+
+This migration is schema-only. It does not activate database-backed login, email delivery, password reset, MFA or lockout behavior. Those require the Prisma runtime dependency, configured database, transactional server routes and end-to-end tests. Do not run this migration against production until it has been reviewed and a backup is available.

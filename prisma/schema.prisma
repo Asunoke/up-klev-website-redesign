@@ -57,6 +57,13 @@ enum AuditAction {
   STATUS_CHANGE
   DOCUMENT_ACCESS
   EXPORT
+  INVITE
+  ROLE_CHANGE
+  PASSWORD_CHANGE
+  ACCOUNT_LOCK
+  ACCOUNT_UNLOCK
+  MFA_CHANGE
+  SESSION_REVOKE
 }
 
 model AdminUser {
@@ -67,13 +74,70 @@ model AdminUser {
   role         AdminRole @default(ADMISSIONS)
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
+  passwordChangedAt DateTime?
+  failedLoginCount Int @default(0)
+  lockedUntil DateTime?
+  mfaEnabledAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   auditLogs AuditLog[]
+  sessions AdminSession[]
+  sentInvitations AdminInvitation[] @relation("AdminInvitationSender")
+  passwordResetTokens AdminPasswordReset[]
 
   @@index([role, isActive])
+  @@index([lockedUntil])
   @@map("admin_users")
+}
+
+
+model AdminSession {
+  id            String    @id @default(cuid())
+  tokenHash     String    @unique @db.Char(64)
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime?
+  ipHash        String?   @db.VarChar(128)
+  userAgentHash String?   @db.Char(64)
+  adminUserId   String
+  adminUser     AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId, expiresAt])
+  @@index([expiresAt, revokedAt])
+  @@map("admin_sessions")
+}
+
+model AdminInvitation {
+  id          String    @id @default(cuid())
+  email       String    @db.VarChar(254)
+  displayName String    @db.VarChar(120)
+  role        AdminRole
+  tokenHash   String    @unique @db.Char(64)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  invitedById String
+  invitedBy   AdminUser @relation("AdminInvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([email, acceptedAt, revokedAt])
+  @@index([expiresAt])
+  @@map("admin_invitations")
+}
+
+model AdminPasswordReset {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique @db.Char(64)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId, expiresAt])
+  @@map("admin_password_resets")
 }
 
 model AcademicProgram {
