@@ -6,7 +6,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 const scrypt = promisify(nodeScrypt)
-const COOKIE_NAME = "__Host-upklev-admin"
+const COOKIE_NAME = process.env.NODE_ENV === "production" ? "__Host-upklev-admin" : "upklev-admin"
 const SESSION_TTL_SECONDS = 60 * 60 * 8
 const SESSION_AUDIENCE = "up-klev-admin"
 
@@ -141,4 +141,3 @@ export async function requireAdminRole(allowedRoles: AdminRole[]) {
   return session
 }
 
-export const ADMIN_SESSION_COOKIE = COOKIE_NAME
