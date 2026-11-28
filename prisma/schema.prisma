@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMISSIONS
+  ACADEMICS
+  EDITOR
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  NEEDS_INFORMATION
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum DocumentKind {
+  BIRTH_CERTIFICATE
+  IDENTITY_DOCUMENT
+  DIPLOMA
+  TRANSCRIPT
+  PHOTO
+  OTHER
+}
+
+enum DocumentScanStatus {
+  PENDING
+  CLEAN
+  QUARANTINED
+  FAILED
+}
+
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  STATUS_CHANGE
+  DOCUMENT_ACCESS
+  EXPORT
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique @db.VarChar(254)
+  displayName  String    @db.VarChar(120)
+  passwordHash String?
+  role         AdminRole @default(ADMISSIONS)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs AuditLog[]
+
+  @@index([role, isActive])
+  @@map("admin_users")
+}
+
+model AcademicProgram {
+  id              String   @id @default(cuid())
+  slug            String   @unique @db.VarChar(100)
+  title           String   @db.VarChar(160)
+  domain          String   @db.VarChar(100)
+  description     String   @db.Text
+  degreeLevel     String?  @db.VarChar(80)
+  durationMonths  Int?
+  isPublished     Boolean  @default(false)
+  admissionsOpen  Boolean  @default(false)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications Application[]
+
+  @@index([isPublished, displayOrder])
+  @@index([admissionsOpen])
+  @@map("academic_programs")
+}
+
+model AdmissionCycle {
+  id          String    @id @default(cuid())
+  name        String    @db.VarChar(120)
+  academicYear String   @db.VarChar(20)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isOpen      Boolean   @default(false)
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  applications Application[]
+
+  @@index([isOpen, startsAt, endsAt])
+  @@map("admission_cycles")
+}
+
+model Application {
+  id                String            @id @default(cuid())
+  reference         String            @unique @db.VarChar(32)
+  firstName         String            @db.VarChar(100)
+  lastName          String            @db.VarChar(100)
+  email             String            @db.VarChar(254)
+  phone             String            @db.VarChar(32)
+  dateOfBirth       DateTime?
+  nationality       String?           @db.VarChar(80)
+  address           String?           @db.VarChar(240)
+  city              String?           @db.VarChar(100)
+  requestedLevel    String?           @db.VarChar(80)
+  status            ApplicationStatus @default(SUBMITTED)
+  applicantMessage  String?           @db.VarChar(3000)
+  internalNotes     String?           @db.Text
+  privacyAcceptedAt DateTime
+  submittedAt       DateTime          @default(now())
+  reviewedAt        DateTime?
+  updatedAt         DateTime          @updatedAt
+
+  programId String
+  program   AcademicProgram @relation(fields: [programId], references: [id], onDelete: Restrict)
+  cycleId   String?
+  cycle     AdmissionCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+
+  documents  ApplicationDocument[]
+  statusHistory ApplicationStatusHistory[]
+
+  @@index([status, submittedAt])
+  @@index([email])
+  @@index([phone])
+  @@index([programId, submittedAt])
+  @@map("applications")
+}
+
+model ApplicationDocument {
+  id               String             @id @default(cuid())
+  kind             DocumentKind        @default(OTHER)
+  originalName     String             @db.VarChar(255)
+  storageKey       String             @unique @db.VarChar(512)
+  mimeType         String             @db.VarChar(120)
+  sizeBytes        BigInt
+  sha256           String?            @db.Char(64)
+  scanStatus       DocumentScanStatus @default(PENDING)
+  uploadedAt       DateTime           @default(now())
+  applicationId    String
+  application      Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, kind])
+  @@index([scanStatus])
+  @@map("application_documents")
+}
+
+model ApplicationStatusHistory {
+  id            String            @id @default(cuid())
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  note          String?            @db.VarChar(1000)
+  changedAt     DateTime           @default(now())
+  applicationId String
+  application   Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedById   String?
+
+  @@index([applicationId, changedAt])
+  @@map("application_status_history")
+}
+
+model NewsPost {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(180)
+  title       String        @db.VarChar(180)
+  excerpt     String        @db.VarChar(320)
+  content     String        @db.Text
+  category    String        @db.VarChar(80)
+  coverImage  String?       @db.VarChar(512)
+  status      ContentStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@map("news_posts")
+}
+
+model UniversityEvent {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(180)
+  title       String        @db.VarChar(180)
+  description String        @db.Text
+  location    String?       @db.VarChar(180)
+  startsAt    DateTime
+  endsAt      DateTime?
+  coverImage  String?       @db.VarChar(512)
+  status      ContentStatus @default(DRAFT)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, startsAt])
+  @@map("university_events")
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     AuditAction
+  entityType String      @db.VarChar(80)
+  entityId   String?     @db.VarChar(100)
+  metadata   Json?
+  ipHash     String?     @db.VarChar(128)
+  createdAt  DateTime    @default(now())
+
+  actorId String?
+  actor   AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@map("audit_logs")
+}
