@@ -21,7 +21,10 @@ export const metadata: Metadata = {
     images: [{ url: '/upklev-campus.png', width: 1600, height: 900, alt: 'Campus de l’Université Privée Klevire à Bamako' }],
   },
   twitter: { card: 'summary_large_image', title: 'UP KLEV — La trajectoire de la réussite', description: 'Université Privée Klevire · Bamako, Mali', images: ['/upklev-campus.png'] },
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-cgkT2hMpeU5F7aHMpbRbyKOwbhK9tI.png',
+  },
 }
 
 export const viewport: Viewport = {
