@@ -81,10 +81,21 @@ export async function POST(request: NextRequest) {
     }
 
     if (admin?.lockedUntil && admin.lockedUntil <= now) {
-      await prisma.adminUser.update({
-        where: { id: admin.id },
-        data: { failedLoginCount: 0, lockedUntil: null },
-      })
+      await prisma.$transaction([
+        prisma.adminUser.update({
+          where: { id: admin.id },
+          data: { failedLoginCount: 0, lockedUntil: null },
+        }),
+        prisma.auditLog.create({
+          data: {
+            action: "ACCOUNT_UNLOCK",
+            entityType: "AdminUser",
+            entityId: admin.id,
+            actorId: admin.id,
+            metadata: { reason: "lock_expired" },
+          },
+        }),
+      ])
       admin.failedLoginCount = 0
       admin.lockedUntil = null
     }
