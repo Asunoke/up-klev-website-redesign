@@ -61,14 +61,32 @@ export async function verifyLoginPassword(password: string, passwordHash: string
   return verifyAdminPassword(password, passwordHash || DUMMY_PASSWORD_HASH)
 }
 
-export async function createAdminSession(admin: AdminIdentity, request: NextRequest) {
+export async function createAdminSession(
+  admin: AdminIdentity,
+  expectedPasswordHash: string,
+  request: NextRequest,
+) {
   const token = randomBytes(32).toString("base64url")
   const now = new Date()
   const expiresAt = new Date(now.getTime() + SESSION_TTL_MS)
   const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
   const userAgent = request.headers.get("user-agent")
 
-  await prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
+    // Re-check account state and password version atomically after scrypt verification.
+    // A concurrent lock, disable, or password change must win over this login.
+    const account = await tx.adminUser.updateMany({
+      where: {
+        id: admin.id,
+        isActive: true,
+        passwordHash: expectedPasswordHash,
+        OR: [{ lockedUntil: null }, { lockedUntil: { lte: now } }],
+      },
+      data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: now },
+    })
+
+    if (account.count !== 1) return false
+
     await tx.adminSession.create({
       data: {
         tokenHash: digestToken(token),
@@ -89,7 +107,11 @@ export async function createAdminSession(admin: AdminIdentity, request: NextRequ
         ipHash: hashMetadata(forwardedFor),
       },
     })
+
+    return true
   })
+
+  if (!created) return false
 
   const cookieStore = await cookies()
   cookieStore.set(COOKIE_NAME, token, {
@@ -99,6 +121,8 @@ export async function createAdminSession(admin: AdminIdentity, request: NextRequ
     path: "/",
     maxAge: Math.floor(SESSION_TTL_MS / 1_000),
   })
+
+  return true
 }
 
 export async function clearAdminSession() {
