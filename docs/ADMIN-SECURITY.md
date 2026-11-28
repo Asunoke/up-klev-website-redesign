@@ -1,49 +1,56 @@
 # UP KLEV admin and applicant data security
 
-## Current authentication foundation
+## Database-backed administrator authentication
 
-The current implementation provides a **single bootstrap administrator** configured through deployment secrets. It is an initial secure-access layer, not yet the final multi-user administration system.
+The admin login now authenticates individual `AdminUser` records in PostgreSQL.
 
-- No public registration or password-reset endpoint exists.
-- Passwords are verified against a salted scrypt hash; plaintext passwords are never stored.
-- The session is an HMAC-SHA256 signed token in an HttpOnly, SameSite=Strict cookie. Production uses the `__Host-` cookie prefix and Secure.
-- Sessions expire after eight hours. Logout clears the cookie.
-- Login rejects cross-origin requests and malformed/oversized payloads.
-- Protected admin pages verify the session on the server before rendering.
-- Roles are restricted to `SUPER_ADMIN`, `ADMISSIONS`, `ACADEMICS`, and `EDITOR`; server-side role guards are available for the next protected modules.
+- Passwords use salted scrypt hashes; plaintext passwords are never stored.
+- Session cookies contain a cryptographically random opaque token. PostgreSQL stores only its SHA-256 digest.
+- Sessions expire after eight hours and are checked against the database on every protected request.
+- Logout revokes the current session in the database and clears the HttpOnly cookie.
+- Disabling an administrator or revoking a session takes effect on the next request.
+- Failed passwords increment a database counter. Five failed attempts trigger a 15-minute account lock and revoke that account's active sessions.
+- Successful sign-in resets the failed-login counter and records an audit event.
+- Request IP and user-agent values are never stored raw; only keyed digests are persisted.
+- Login/logout reject cross-origin requests and malformed or oversized payloads.
+- Unknown email addresses follow a dummy scrypt verification path to reduce account enumeration.
+- The server-side role guard reads the current role from PostgreSQL, not from a client-controlled cookie.
 
-### Configure the first administrator
+### Create the first administrator (one time)
 
-1. Generate a password hash locally. Do not paste the real password into source control or a ticket:
+1. Generate a strong password hash locally:
 
    ```bash
-   read -s -p 'New admin password: ' ADMIN_PASSWORD; printf '\\n'; printf '%s' "$ADMIN_PASSWORD" | pnpm admin:hash; unset ADMIN_PASSWORD
+   read -s -p 'New admin password: ' ADMIN_PASSWORD
+   printf '\\n'
+   printf '%s' "$ADMIN_PASSWORD" | pnpm admin:hash
+   unset ADMIN_PASSWORD
    ```
 
-2. Add these values to the hosting provider's encrypted environment variables (and to a local `.env.local` for development):
-   - `ADMIN_EMAIL`
-   - `ADMIN_PASSWORD_HASH` (the generated `scrypt$...` output)
-   - `ADMIN_ROLE=SUPER_ADMIN`
-   - `AUTH_SECRET` (a cryptographically random secret of at least 32 characters)
+2. In a trusted environment with the target PostgreSQL connection configured, set these temporary variables:
+   - `SEED_ADMIN_EMAIL`
+   - `SEED_ADMIN_DISPLAY_NAME`
+   - `SEED_ADMIN_PASSWORD_HASH` (the `scrypt$...` output)
+   - `SEED_ADMIN_ROLE=SUPER_ADMIN`
 
-3. Deploy, then open `/admin/login`.
+3. Run `pnpm admin:seed` exactly once. The seed refuses to overwrite an existing account.
+4. Remove all `SEED_ADMIN_*` variables from the environment immediately.
+5. Configure `AUTH_SECRET` as a random secret of at least 32 characters. It is used to create keyed digests of request metadata.
 
-Do not commit real credentials. Rotate the password hash and `AUTH_SECRET` after suspected compromise. Rotating `AUTH_SECRET` invalidates all existing sessions.
+There is no public registration route. Do not expose the seed command through an HTTP endpoint.
 
-## Planned database-backed identity lifecycle
+## Remaining launch gates
 
-The follow-up schema migration introduces one-time invitation records, revocable session digests, one-time password-reset digests, failed-login counters, temporary lock timestamps and MFA activation metadata. These are persistence primitives only: the current bootstrap login does not yet consume them. Database-backed sign-in, invitation delivery, reset flows, MFA and lockout enforcement must be implemented and tested before these controls can be considered active.
+The database-backed sign-in and revocable sessions are implemented in this phase. The following are **not yet implemented** and must remain launch gates:
 
-## Production limitations before launch
+- MFA/TOTP and recovery codes (the schema field is only a persistence primitive).
+- Invitation delivery and acceptance.
+- Password-reset flow and token consumption.
+- Distributed login throttling at the edge/WAF. Database lockout is a secondary control, not a substitute for distributed rate limiting.
+- Role-specific authorization on every admissions, academic, editorial and financial route/action as those modules are added.
+- Security monitoring and tested recovery procedures.
 
-This bootstrap mode intentionally supports one shared administrator identity only. Before institutional production use, complete all of the following:
-
-- Replace bootstrap credentials with database-backed `AdminUser` identities and individual accounts.
-- Add MFA (mandatory for super-admins), invitation and password-reset flows.
-- Add a **distributed** login rate limit at the edge/WAF. In-memory limits are not sufficient on serverless deployments.
-- Add session revocation/rotation and an audit event for login, logout and sensitive operations.
-- Apply `requireAdminRole` to each server action, route handler and sensitive read; hiding UI controls is not authorization.
-- Add security monitoring and test recovery procedures.
+Do not mark MFA, invitations or password resets as active until their complete flows are implemented and tested.
 
 ## Applicant information
 
