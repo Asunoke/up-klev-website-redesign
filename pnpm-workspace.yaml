@@ -3,3 +3,10 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+
+# Prisma requires install-time engine/client generation scripts.
+# Keep this allowlist explicit instead of enabling arbitrary dependency scripts.
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - prisma
