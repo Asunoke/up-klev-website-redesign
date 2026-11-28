@@ -1,25 +1,27 @@
 import "server-only"
 
-import { createHmac, scrypt as nodeScrypt, timingSafeEqual } from "node:crypto"
+import { createHash, createHmac, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from "node:crypto"
 import { promisify } from "node:util"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import type { NextRequest } from "next/server"
+import { prisma } from "@/lib/prisma"
 
 const scrypt = promisify(nodeScrypt)
 const COOKIE_NAME = process.env.NODE_ENV === "production" ? "__Host-upklev-admin" : "upklev-admin"
-const SESSION_TTL_SECONDS = 60 * 60 * 8
-const SESSION_AUDIENCE = "up-klev-admin"
+const SESSION_TTL_MS = 8 * 60 * 60 * 1_000
+const MAX_FAILED_LOGINS = 5
+const LOCK_DURATION_MS = 15 * 60 * 1_000
+const DUMMY_PASSWORD_HASH = `scrypt$${Buffer.alloc(16).toString("base64url")}$${Buffer.alloc(64).toString("base64url")}`
 
 export const ADMIN_ROLES = ["SUPER_ADMIN", "ADMISSIONS", "ACADEMICS", "EDITOR"] as const
 export type AdminRole = (typeof ADMIN_ROLES)[number]
 
-export type AdminSession = {
-  sub: string
+export type AdminIdentity = {
+  id: string
   email: string
+  displayName: string
   role: AdminRole
-  aud: typeof SESSION_AUDIENCE
-  iat: number
-  exp: number
 }
 
 function getAuthSecret() {
@@ -30,101 +32,116 @@ function getAuthSecret() {
   return secret
 }
 
-function sign(value: string) {
-  return createHmac("sha256", getAuthSecret()).update(value).digest("base64url")
+function digestToken(token: string) {
+  return createHash("sha256").update(token).digest("hex")
 }
 
-function safeEqual(left: string, right: string) {
-  const a = Buffer.from(left)
-  const b = Buffer.from(right)
-  return a.length === b.length && timingSafeEqual(a, b)
+function hashMetadata(value: string | null) {
+  if (!value) return null
+  return createHmac("sha256", getAuthSecret()).update(value).digest("hex")
 }
 
 export async function verifyAdminPassword(password: string, encodedHash: string) {
-  const [algorithm, salt, expected] = encodedHash.split("$")
-  if (algorithm !== "scrypt" || !salt || !expected) return false
+  const [algorithm, salt, expected, extra] = encodedHash.split("$")
+  if (algorithm !== "scrypt" || !salt || !expected || extra) return false
 
   try {
+    const saltBytes = Buffer.from(salt, "base64url")
     const expectedBytes = Buffer.from(expected, "base64url")
-    if (expectedBytes.length !== 64) return false
-    const actual = (await scrypt(password, Buffer.from(salt, "base64url"), 64)) as Buffer
+    if (saltBytes.length !== 16 || expectedBytes.length !== 64) return false
+    const actual = (await scrypt(password, saltBytes, 64)) as Buffer
     return timingSafeEqual(actual, expectedBytes)
   } catch {
     return false
   }
 }
 
-export function getBootstrapAdmin() {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH
-  const role = process.env.ADMIN_ROLE || "SUPER_ADMIN"
-
-  if (!email || !passwordHash || !ADMIN_ROLES.includes(role as AdminRole)) {
-    throw new Error("Admin bootstrap environment is incomplete or invalid.")
-  }
-
-  return { email, passwordHash, role: role as AdminRole }
+export async function verifyLoginPassword(password: string, passwordHash: string | null) {
+  // Perform the same expensive operation for unknown users to reduce email enumeration.
+  return verifyAdminPassword(password, passwordHash || DUMMY_PASSWORD_HASH)
 }
 
-export async function createAdminSession(email: string, role: AdminRole) {
-  const now = Math.floor(Date.now() / 1000)
-  const payload: AdminSession = {
-    sub: email,
-    email,
-    role,
-    aud: SESSION_AUDIENCE,
-    iat: now,
-    exp: now + SESSION_TTL_SECONDS,
-  }
-  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url")
-  const token = `${encoded}.${sign(encoded)}`
-  const cookieStore = await cookies()
+export async function createAdminSession(admin: AdminIdentity, request: NextRequest) {
+  const token = randomBytes(32).toString("base64url")
+  const now = new Date()
+  const expiresAt = new Date(now.getTime() + SESSION_TTL_MS)
+  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
+  const userAgent = request.headers.get("user-agent")
 
+  await prisma.$transaction(async (tx) => {
+    await tx.adminSession.create({
+      data: {
+        tokenHash: digestToken(token),
+        adminUserId: admin.id,
+        expiresAt,
+        ipHash: hashMetadata(forwardedFor),
+        userAgentHash: hashMetadata(userAgent),
+      },
+    })
+
+    await tx.auditLog.create({
+      data: {
+        action: "LOGIN",
+        entityType: "AdminUser",
+        entityId: admin.id,
+        actorId: admin.id,
+        metadata: { success: true, sessionCreated: true },
+        ipHash: hashMetadata(forwardedFor),
+      },
+    })
+  })
+
+  const cookieStore = await cookies()
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: Math.floor(SESSION_TTL_MS / 1_000),
   })
 }
 
 export async function clearAdminSession() {
   const cookieStore = await cookies()
-  cookieStore.set(COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-    maxAge: 0,
-  })
-}
-
-export async function getAdminSession(): Promise<AdminSession | null> {
-  const token = (await cookies()).get(COOKIE_NAME)?.value
-  if (!token) return null
-
-  const [encoded, signature, extra] = token.split(".")
-  if (!encoded || !signature || extra) return null
+  const token = cookieStore.get(COOKIE_NAME)?.value
 
   try {
-    if (!safeEqual(sign(encoded), signature)) return null
-    const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as AdminSession
-    const now = Math.floor(Date.now() / 1000)
+    if (token) {
+      await prisma.adminSession.updateMany({
+        where: { tokenHash: digestToken(token), revokedAt: null },
+        data: { revokedAt: new Date() },
+      })
+    }
+  } finally {
+    cookieStore.delete(COOKIE_NAME)
+  }
+}
+
+export async function getAdminSession(): Promise<AdminIdentity | null> {
+  const token = (await cookies()).get(COOKIE_NAME)?.value
+  if (!token || token.length > 128) return null
+
+  try {
+    const session = await prisma.adminSession.findUnique({
+      where: { tokenHash: digestToken(token) },
+      include: { adminUser: true },
+    })
 
     if (
-      payload.aud !== SESSION_AUDIENCE ||
-      typeof payload.sub !== "string" ||
-      typeof payload.email !== "string" ||
-      !ADMIN_ROLES.includes(payload.role) ||
-      !Number.isInteger(payload.exp) ||
-      payload.exp <= now ||
-      !Number.isInteger(payload.iat) ||
-      payload.iat > now + 60
+      !session ||
+      session.revokedAt ||
+      session.expiresAt <= new Date() ||
+      !session.adminUser.isActive
     ) return null
 
-    return payload
+    return {
+      id: session.adminUser.id,
+      email: session.adminUser.email,
+      displayName: session.adminUser.displayName,
+      role: session.adminUser.role,
+    }
   } catch {
+    // Fail closed: database errors must never turn into an authenticated session.
     return null
   }
 }
@@ -141,3 +158,38 @@ export async function requireAdminRole(allowedRoles: AdminRole[]) {
   return session
 }
 
+export async function recordFailedAdminLogin(adminId: string, request: NextRequest) {
+  const now = new Date()
+  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null
+
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.adminUser.update({
+      where: { id: adminId },
+      data: { failedLoginCount: { increment: 1 } },
+      select: { id: true, failedLoginCount: true },
+    })
+
+    const locked = updated.failedLoginCount >= MAX_FAILED_LOGINS
+    if (locked) {
+      await tx.adminUser.update({
+        where: { id: adminId },
+        data: { lockedUntil: new Date(now.getTime() + LOCK_DURATION_MS) },
+      })
+      await tx.adminSession.updateMany({
+        where: { adminUserId: adminId, revokedAt: null },
+        data: { revokedAt: now },
+      })
+    }
+
+    await tx.auditLog.create({
+      data: {
+        action: locked ? "ACCOUNT_LOCK" : "LOGIN",
+        entityType: "AdminUser",
+        entityId: adminId,
+        actorId: adminId,
+        metadata: { success: false, locked },
+        ipHash: hashMetadata(forwardedFor),
+      },
+    })
+  })
+}
