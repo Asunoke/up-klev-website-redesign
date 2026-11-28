@@ -260,3 +260,74 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Premium motion layer — keeps the original UP KLEV forest / gold identity. */
+.hero-image {
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1.025);
+}
+.program-card, .route-card, .campus-image, .testimonial, .news-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.program-card, .route-card {
+  transition: background .25s, color .25s, box-shadow .3s, transform .3s ease;
+}
+.program-card:hover, .route-card:hover {
+  box-shadow: 0 22px 48px rgba(17, 42, 29, .13);
+  z-index: 2;
+}
+.campus-image img, .intro-visual img {
+  transition: transform .9s cubic-bezier(.2,.7,.2,1);
+}
+.intro-visual:hover img { transform: scale(1.035); }
+.news-card { transition: transform .3s ease, border-color .3s ease; }
+.news-card:hover { transform: translateY(-5px); border-color: var(--forest); }
+.button-primary, .button-outline, .button-dark, .header-cta, .footer-apply {
+  will-change: transform;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover h3, .route-card:hover h3 { transform: translateZ(12px); }
+}
+.motion-ready .section-heading,
+.motion-ready .intro-visual,
+.motion-ready .intro-copy,
+.motion-ready .stat,
+.motion-ready .program-card,
+.motion-ready .why-item,
+.motion-ready .campus-image,
+.motion-ready .testimonial,
+.motion-ready .news-card,
+.motion-ready .cta-panel,
+.motion-ready .route-card,
+.motion-ready .contact-method {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity .7s ease var(--reveal-delay, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms);
+}
+.motion-ready .is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (max-width: 760px) {
+  .hero-image { transform: none !important; }
+  .program-card:hover, .route-card:hover, .news-card:hover { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready .section-heading,
+  .motion-ready .intro-visual,
+  .motion-ready .intro-copy,
+  .motion-ready .stat,
+  .motion-ready .program-card,
+  .motion-ready .why-item,
+  .motion-ready .campus-image,
+  .motion-ready .testimonial,
+  .motion-ready .news-card,
+  .motion-ready .cta-panel,
+  .motion-ready .route-card,
+  .motion-ready .contact-method { opacity: 1; transform: none; }
+}
