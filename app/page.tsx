@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HomeRibbon } from '@/components/home-ribbon'
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Landmark, Laptop, Megaphone } from 'lucide-react'
 
 const programs = [
@@ -15,7 +16,8 @@ const reasons = [
 
 export default function HomePage() {
   return (
-    <main id="contenu">
+    <main id="contenu" className="home-main">
+      <HomeRibbon />
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-image" aria-hidden="true" />
         <div className="hero-content">
