@@ -38,7 +38,16 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
       root.style.setProperty('--cover-progress', coverProgress.toFixed(4))
       root.style.setProperty('--tunnel-progress', easedTunnel.toFixed(4))
       root.style.setProperty('--book-opacity', (1 - easedTunnel).toFixed(4))
-      root.style.setProperty('--tunnel-copy-opacity', clamp((tunnelProgress - 0.58) / 0.32).toFixed(4))
+      root.style.setProperty('--book-scale', (1 - easedTunnel * 0.3).toFixed(4))
+      root.style.setProperty('--book-y', `${easedTunnel * -7}vh`)
+      root.style.setProperty('--cover-angle', `${coverProgress * -168}deg`)
+      root.style.setProperty('--tunnel-z', `${easedTunnel * 560}px`)
+      root.style.setProperty('--tunnel-rotation', `${easedTunnel * 9}deg`)
+      root.style.setProperty('--header-opacity', (1 - easedTunnel * 1.4).toFixed(4))
+      root.style.setProperty('--note-opacity', (1 - easedTunnel * 1.6).toFixed(4))
+      const tunnelCopy = clamp((tunnelProgress - 0.58) / 0.32)
+      root.style.setProperty('--tunnel-copy-opacity', tunnelCopy.toFixed(4))
+      root.style.setProperty('--tunnel-copy-scale', (0.82 + tunnelCopy * 0.18).toFixed(4))
 
       const nextIndex = Math.min(
         programs.length - 1,
@@ -197,7 +206,7 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
               <span
                 className="journey-tunnel-ring"
                 key={index}
-                style={{ '--ring-index': index } as CSSProperties}
+                style={{ '--ring-depth': `${-1850 + index * 78}px` } as CSSProperties}
               />
             ))}
           </div>
