@@ -20,7 +20,8 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
     if (!section) return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion) return
+    const compactExperience = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
+    if (reduceMotion || compactExperience) return
 
     let frame = 0
 
@@ -203,11 +204,11 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
         <div className="journey-tunnel" aria-hidden="true">
           <div className="journey-tunnel-glow" />
           <div className="journey-tunnel-rings">
-            {Array.from({ length: 16 }, (_, index) => (
+            {Array.from({ length: 8 }, (_, index) => (
               <span
                 className="journey-tunnel-ring"
                 key={index}
-                style={{ '--ring-depth': `${-1850 + index * 78}px` } as CSSProperties}
+                style={{ '--ring-depth': `${-1850 + index * 120}px` } as CSSProperties}
               />
             ))}
           </div>
