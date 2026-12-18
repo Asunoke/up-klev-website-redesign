@@ -129,7 +129,7 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
 
         <div className="journey-book-shell" aria-live="polite">
           <div className="journey-book">
-            <div className="book-pages">
+            <div className="book-pages" key={activeProgram?.slug}>
               <article className="book-page book-left-page">
                 <div className="book-page-topline">
                   <span>UNIVERSITÉ PRIVÉE KLEVIRE</span>
@@ -175,6 +175,7 @@ export function AcademicJourney({ programs }: AcademicJourneyProps) {
             <div className="book-cover" aria-hidden="true">
               <div className="book-cover-face book-cover-front">
                 <span className="book-cover-university">UNIVERSITÉ PRIVÉE KLEVIRE · BAMAKO</span>
+                <span className="book-cover-strap" />
                 <div className="book-cover-emblem"><span>K</span></div>
                 <div className="book-cover-title">
                   <span>LE LIVRE</span>
