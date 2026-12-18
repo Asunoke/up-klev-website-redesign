@@ -23,21 +23,23 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: 'UP KLEV — La trajectoire de la réussite', description: 'Université Privée Klevire · Bamako, Mali', images: ['/upklev-campus.png'] },
   icons: {
     icon: [
+      { url: '/favicon.ico?v=3', type: 'image/x-icon', sizes: '32x32' },
+      { url: '/icon.svg?v=3', type: 'image/svg+xml', sizes: 'any' },
       {
-        url: '/icon-light-32x32.png?v=2',
+        url: '/icon-light-32x32.png?v=3',
         type: 'image/png',
         sizes: '32x32',
         media: '(prefers-color-scheme: light)',
       },
       {
-        url: '/icon-dark-32x32.png?v=2',
+        url: '/icon-dark-32x32.png?v=3',
         type: 'image/png',
         sizes: '32x32',
         media: '(prefers-color-scheme: dark)',
       },
     ],
-    shortcut: '/icon-light-32x32.png?v=2',
-    apple: [{ url: '/apple-icon.png?v=2', type: 'image/png', sizes: '180x180' }],
+    shortcut: '/favicon.ico?v=3',
+    apple: [{ url: '/apple-icon.png?v=3', type: 'image/png', sizes: '180x180' }],
   },
 }
 
