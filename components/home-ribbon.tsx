@@ -100,7 +100,7 @@ export function HomeRibbon() {
       const route = [
         { selector: '.intro-section', side: 0.075, y: 0.54 },
         { selector: '.stats-band', side: 0.925, y: 0.52 },
-        { selector: '.program-section', side: 0.075, y: 0.48 },
+        { selector: '.academic-journey', side: 0.075, y: 0.48 },
         { selector: '.why-section', side: 0.925, y: 0.47 },
         { selector: '.campus-section', side: 0.075, y: 0.5 },
         { selector: '.testimonial-section', side: 0.925, y: 0.5 },
