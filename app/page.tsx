@@ -1,13 +1,9 @@
 import Link from 'next/link'
 import { HomeRibbon } from '@/components/home-ribbon'
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Landmark, Laptop, Megaphone } from 'lucide-react'
+import { AcademicJourney } from '@/components/academic-journey'
+import { academicPrograms } from '@/lib/academic-programs'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 
-const programs = [
-  { name: 'Management', text: 'Des compétences concrètes pour entreprendre, piloter et faire grandir les organisations.', icon: BriefcaseBusiness, href: '/formations/management' },
-  { name: 'Droit', text: 'Comprendre les règles, défendre les droits et accompagner les transformations.', icon: Landmark, href: '/formations/droit' },
-  { name: 'Technologie', text: 'Des savoir-faire numériques et techniques au service des besoins de demain.', icon: Laptop, href: '/formations/technologie' },
-  { name: 'Communication', text: 'Informer, raconter et connecter les idées aux publics qui comptent.', icon: Megaphone, href: '/formations/communication' },
-]
 const reasons = [
   ['01', 'Des formations tournées vers l’emploi', 'Des enseignements pensés pour relier les acquis académiques aux réalités du monde professionnel.'],
   ['02', 'Un accompagnement de proximité', 'Une communauté qui accompagne chaque étudiant dans la construction de son parcours.'],
@@ -36,7 +32,7 @@ export default function HomePage() {
 
       <section className="stats-band" aria-label="Le complexe Klevire en repères"><div className="stats-inner"><div className="stat"><strong>4</strong><span>Domaines de formation</span></div><div className="stat"><strong>Bamako</strong><span>Campus à Sotuba ACI</span></div><div className="stat"><strong>Pro</strong><span>Formations orientées emploi</span></div><div className="stat"><strong>À vous</strong><span>Un accompagnement de proximité</span></div></div></section>
 
-      <section className="section program-section" id="formations"><div className="section-inner"><div className="section-heading"><div><span className="eyebrow">Apprendre pour agir</span><h2>Les domaines qui<br />ouvrent des voies.</h2></div><p>Une offre de formation au croisement des aspirations des étudiants et des réalités du marché.</p></div><div className="program-grid">{programs.map((item, index) => { const Icon = item.icon; return <Link href={item.href} className="program-card" key={item.name}><span className="card-index">0{index + 1} <Icon size={19} /></span><h3>{item.name}</h3><p>{item.text}</p><span className="card-link">Explorer le domaine <ArrowUpRight size={13} /></span></Link> })}</div><div style={{ marginTop: 27 }}><Link className="button-dark" href="/formations">Toutes les formations <ArrowRight size={15} /></Link></div></div></section>
+      <AcademicJourney programs={Object.values(academicPrograms)} />
 
       <section className="section why-section"><div className="section-inner"><div className="section-heading"><div><span className="eyebrow">L’expérience Klevire</span><h2>Un cadre pour aller<br />plus loin.</h2></div><p>Une expérience universitaire qui associe rigueur, accompagnement et ouverture sur le monde professionnel.</p></div><div className="why-grid">{reasons.map(([number, title, text]) => <article className="why-item" key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
 
