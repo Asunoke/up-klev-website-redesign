@@ -415,3 +415,126 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .academic-domain-card, .academic-faq-item summary span { transition: none; }
 }
+
+
+/* Continuous 3D gold ribbon — homepage signature motion. */
+.home-main {
+  position: relative;
+  overflow: visible;
+}
+.home-ribbon-layer {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: .98;
+  filter: drop-shadow(0 15px 19px rgba(13, 22, 15, .18));
+}
+.home-ribbon-layer .ribbon-shadow,
+.home-ribbon-layer .ribbon-edge,
+.home-ribbon-layer .ribbon-face,
+.home-ribbon-layer .ribbon-highlight {
+  vector-effect: non-scaling-stroke;
+}
+.home-ribbon-layer .ribbon-shadow { stroke-width: 43px; }
+.home-ribbon-layer .ribbon-edge { stroke-width: 41px; }
+.home-ribbon-layer .ribbon-face { stroke-width: 35px; }
+.home-ribbon-layer .ribbon-highlight { stroke-width: 4px; }
+.home-main .hero-content,
+.home-main .hero-note,
+.home-main .section-inner,
+.home-main .stats-inner,
+.home-main .partners-inner,
+.home-main .cta-panel {
+  position: relative;
+  z-index: 2;
+}
+.site-footer { position: relative; }
+.footer-ribbon-signature {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(1260px, 100%);
+  min-height: 104px;
+  margin: 0 auto 58px;
+  padding: 20px clamp(24px, 5.5vw, 76px);
+  color: #21331e;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.45), transparent 22%),
+    linear-gradient(108deg, #93600f 0%, #d5a73a 15%, #f1d982 37%, #c18f27 68%, #efd17a 100%);
+  clip-path: polygon(2.3% 0, 97.7% 0, 100% 78%, 97.7% 100%, 2.3% 100%, 0 22%);
+  box-shadow: 0 17px 34px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -5px 0 rgba(104,67,11,.32);
+  transform: perspective(900px) rotateX(-3deg);
+}
+.footer-ribbon-signature::before,
+.footer-ribbon-signature::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  background: rgba(93,61,13,.5);
+  box-shadow: 5px 0 0 rgba(255,245,202,.32);
+}
+.footer-ribbon-signature::before { left: 3.3%; }
+.footer-ribbon-signature::after { right: 3.3%; }
+.footer-ribbon-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.footer-ribbon-copy small {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .23em;
+}
+.footer-ribbon-copy strong {
+  font-family: var(--font-editorial);
+  font-size: clamp(29px, 4vw, 43px);
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255,255,255,.3), 0 3px 0 rgba(100,66,14,.22);
+}
+.footer-ribbon-motto {
+  max-width: 230px;
+  color: rgba(34,47,28,.82);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.7;
+  text-align: right;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .home-ribbon-layer .ribbon-shadow { stroke-width: 22px; }
+  .home-ribbon-layer .ribbon-edge { stroke-width: 20px; }
+  .home-ribbon-layer .ribbon-face { stroke-width: 16px; }
+  .home-ribbon-layer .ribbon-highlight { stroke-width: 2px; }
+  .footer-ribbon-signature {
+    min-height: 88px;
+    margin-bottom: 38px;
+    padding: 16px 8%;
+    gap: 12px;
+  }
+  .footer-ribbon-copy small { font-size: 7px; letter-spacing: .13em; }
+  .footer-ribbon-copy strong { font-size: 28px; letter-spacing: .08em; }
+  .footer-ribbon-motto { max-width: 116px; font-size: 7px; letter-spacing: .08em; }
+}
+@media (max-width: 420px) {
+  .footer-ribbon-signature { align-items: flex-start; flex-direction: column; justify-content: center; gap: 7px; }
+  .footer-ribbon-motto { max-width: none; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ribbon-layer { opacity: .92; }
+}
