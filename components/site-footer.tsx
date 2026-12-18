@@ -4,6 +4,10 @@ import { ArrowUpRight, MapPin, Phone, Mail } from 'lucide-react'
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <div className="footer-ribbon-signature">
+        <div className="footer-ribbon-copy"><small>UNIVERSITÉ PRIVÉE KLEVIRE</small><strong>UP KLEV</strong></div>
+        <span className="footer-ribbon-motto">La trajectoire de la réussite</span>
+      </div>
       <div className="footer-top">
         <div className="footer-brand-block">
           <Link href="/" className="brand footer-brand">

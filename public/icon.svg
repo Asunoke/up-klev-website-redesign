@@ -1,9 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <title>UP KLEV</title>
-  <rect width="64" height="64" rx="14" fill="#173c2c"/>
-  <image
-    href="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-cgkT2hMpeU5F7aHMpbRbyKOwbhK9tI.png"
-    x="7" y="7" width="50" height="50"
-    preserveAspectRatio="xMidYMid meet"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-labelledby="title desc">
+<title id="title">UP KLEV</title><desc id="desc">Emblème de l’Université Privée Klevire.</desc>
+<rect width="180" height="180" rx="36" fill="#173c2c"/>
+<!-- Laurel branches framing the official-style Klevire shield -->
+<g fill="none" stroke="#e7cd7b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M45 136 C22 112 22 72 47 43"/><path d="M135 136 C158 112 158 72 133 43"/>
+</g>
+<g fill="#e7cd7b">
+ <path d="M31 111 Q18 107 21 94 Q35 96 36 108Z"/><path d="M29 91 Q17 84 23 73 Q36 78 35 89Z"/><path d="M37 70 Q28 60 38 51 Q48 62 43 70Z"/>
+ <path d="M149 111 Q162 107 159 94 Q145 96 144 108Z"/><path d="M151 91 Q163 84 157 73 Q144 78 145 89Z"/><path d="M143 70 Q152 60 142 51 Q132 62 137 70Z"/>
+</g>
+<!-- Shield -->
+<path d="M90 17 L137 34 V82 C137 116 118 140 90 157 C62 140 43 116 43 82 V34 Z" fill="#9f853d" stroke="#e7cd7b" stroke-width="5" stroke-linejoin="round"/>
+<path d="M90 27 L127 41 V81 C127 109 112 129 90 143 C68 129 53 109 53 81 V41 Z" fill="none" stroke="#e7cd7b" stroke-opacity=".75" stroke-width="2.5"/>
+<!-- Simplified LK monogram inspired by the university crest -->
+<g fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="square" stroke-linejoin="round">
+ <path d="M69 51 V119 H88"/>
+ <path d="M105 51 V119 M105 85 L128 58 M105 85 L130 119"/>
+</g>
 </svg>
