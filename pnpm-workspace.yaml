@@ -3,3 +3,10 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+
+# pnpm 12 requires explicit build-script approval through allowBuilds.
+# Only Prisma's own client/engine generation scripts are allowed.
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  prisma: true
