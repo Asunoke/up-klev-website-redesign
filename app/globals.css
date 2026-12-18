@@ -54,7 +54,9 @@ button, input, select, textarea { font: inherit; }
 .menu-toggle { display: none; background: transparent; color: currentColor; border: 0; cursor: pointer; }
 .mobile-nav { display: none; }
 .hero { min-height: min(850px, 100svh); height: 790px; max-height: 960px; position: relative; display: flex; align-items: flex-end; overflow: hidden; color: white; background: var(--forest); }
-.hero-image { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(13,31,23,.75) 0%, rgba(13,31,23,.39) 54%, rgba(13,31,23,.10) 100%), linear-gradient(0deg, rgba(13,31,23,.52), transparent 55%), url('/upklev-campus.png'); background-size: cover; background-position: center 48%; transform: scale(1.025); animation: hero-arrive 1.3s ease-out both; }
+.hero-image { position: absolute; inset: 0; overflow: hidden; background: var(--forest); transform: scale(1.025); animation: hero-arrive 1.3s ease-out both; }
+.hero-image::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(13,31,23,.75) 0%, rgba(13,31,23,.39) 54%, rgba(13,31,23,.10) 100%), linear-gradient(0deg, rgba(13,31,23,.52), transparent 55%); pointer-events: none; }
+.hero-image img { object-fit: cover; object-position: center 48%; }
 @keyframes hero-arrive { from { transform: scale(1.09); opacity: .72; } to { transform: scale(1.025); opacity: 1; } }
 .hero-content { position: relative; z-index: 1; width: 100%; max-width: 1440px; padding: 0 9.3% 104px; margin: 0 auto; }
 .eyebrow { display: flex; align-items: center; gap: 11px; color: var(--gold); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .19em; }
