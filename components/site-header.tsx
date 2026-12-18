@@ -20,10 +20,25 @@ export function SiteHeader() {
   const pathname = usePathname()
 
   useEffect(() => {
-    const updateHeader = () => setScrolled(window.scrollY > 24)
+    let frame = 0
+    let previous = false
+    const updateHeader = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        const next = window.scrollY > 24
+        if (next !== previous) {
+          previous = next
+          setScrolled(next)
+        }
+        frame = 0
+      })
+    }
     updateHeader()
     window.addEventListener('scroll', updateHeader, { passive: true })
-    return () => window.removeEventListener('scroll', updateHeader)
+    return () => {
+      window.removeEventListener('scroll', updateHeader)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   useEffect(() => {
