@@ -51,6 +51,8 @@ export function HomeRibbon() {
     if (!main || !signature || !svg || !ribbon || paths.some((path) => !path)) return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const compactExperience = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
+    if (compactExperience) return
     let frame = 0
     let pathLength = 0
     let canvasHeight = 0
